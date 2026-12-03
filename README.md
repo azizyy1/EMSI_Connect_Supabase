@@ -39,56 +39,6 @@ Le projet iOS reçu utilise Swift Package Manager. Les trois descriptions
 de permissions sont déjà dans Info.plist. Un Podfile avec la macro
 PERMISSION_MICROPHONE=1 est aussi fourni pour le parcours CocoaPods si utilisé.
 
-## Fonctionnalités
-
-### TP1 à TP4 conservés
-- Accueil, logo, cartes, messages et bouton flottant.
-- Grille : 2 colonnes si la largeur disponible est inférieure à 600 pixels
-  logiques, sinon 3. Le padding de l'accueil est déduit de la fenêtre.
-- Cours et leurs informations, profil avec bannière et avatar, carte étudiant.
-- Connexion et inscription avec validation, confirmation du mot de passe.
-- Afficher/masquer le mot de passe de connexion.
-- Formulaires centrés, largeur maximale 420, thème Material 3 vert.
-
-### TP5-1
-- Validation de connexion puis pushReplacement vers HomePage.
-- Drawer : Accueil, Mes cours, Mon profil, Espace multimédia, Paramètres,
-  À propos et Déconnexion, avec en-tête et séparateurs.
-- Fermeture du Drawer avant ouverture d'une page.
-- Déconnexion via pushAndRemoveUntil : pas de retour à l'accueil précédent.
-- Paramètres : notifications, mode compact et informations complémentaires.
-- Mode compact : padding de la carte passe de 20 à 8.
-- Page Détails étudiant : nom et filière reçus par paramètres required.
-- Bonus : page À propos et modification du nom par AlertDialog.
-- Le nouveau nom est affiché dans le profil ET la carte et transmis aux détails.
-
-### TP5-2
-- Caméra / galerie avec image_picker, annulation et erreurs gérées.
-- Image.memory pour une prévisualisation commune mobile et Web.
-- Nom du fichier, taille en octets et bouton Effacer l'image.
-- Enregistrement AAC/M4A temporaire sur Android/iOS avec record.
-- Lecture du fichier local avec audioplayers.
-- Permission microphone, refus simple, refus définitif et bouton Réglages.
-- Compteur de durée ; actions incompatibles désactivées.
-- Retour bloqué pendant l'enregistrement et les opérations en cours.
-- Arrêt de l'enregistrement à la mise en arrière-plan de l'application.
-- Libération du microphone et du lecteur à la destruction de la page.
-- Récupération d'une image après destruction de l'activité Android.
-
-## Limites intentionnelles du TP
-
-- La connexion valide les champs ; elle n'authentifie pas auprès d'un serveur.
-- L'inscription valide les champs ; elle ne crée pas de compte.
-- Le nom modifié et les paramètres sont locaux à leur écran et se réinitialisent
-  après fermeture de la route. Les réglages ne pilotent pas un service push.
-- Planning et Mes tâches restent des messages « bientôt disponible », comme
-  demandé dans TP5-1.
-- Les médias ne sont envoyés à aucun serveur. L'audio est temporaire.
-- Le parcours audio cible Android/iOS. Chrome affiche un message explicite
-  au clic Enregistrer. La caméra Web dépend du navigateur et du matériel.
-- Les photos choisies sont redimensionnées et compressées ; la taille affichée
-  est celle du fichier retourné, pas forcément celle de l'original.
-
 ## Fichiers clés
 
 | Fichier dans lib/ | Rôle |
