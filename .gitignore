@@ -54,3 +54,7 @@ build/
 .env
 .env.*
 !.env.example
+backend/.venv/
+__pycache__/
+*.pyc
+.env

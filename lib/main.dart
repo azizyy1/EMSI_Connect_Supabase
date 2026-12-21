@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'screens/home_page.dart';
 import 'screens/login_page.dart';
@@ -9,10 +10,10 @@ Future<void> main() async {
 
   await Supabase.initialize(
     url: 'https://gisavxtfxxhgevvyyzru.supabase.co',
-    anonKey: 'sb_publishable_6lLrmL4YLbwxo98zNRrGWg_4Xcih0ad',
+    publishableKey: 'sb_publishable_6lLrmL4YLbwxo98zNRrGWg_4Xcih0ad',
   );
 
-  runApp(const MyApp());
+  runApp(const ProviderScope(child: MyApp()));
 }
 
 class MyApp extends StatelessWidget {

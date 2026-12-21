@@ -7,6 +7,7 @@ import 'tasks_page.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'settings_page.dart';
+import 'conversations_page.dart';
 import 'about_page.dart';
 import 'multimedia_page.dart';
 
@@ -72,6 +73,18 @@ class HomePage extends StatelessWidget {
               currentAccountPicture: const CircleAvatar(
                 backgroundImage: AssetImage('assets/images/profil.jpg'),
               ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.smart_toy_outlined),
+              title: const Text('Assistant IA'),
+              onTap: () {
+                Navigator.pop(context);
+
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ConversationsPage()),
+                );
+              },
             ),
             ListTile(
               leading: const Icon(Icons.home_outlined),
