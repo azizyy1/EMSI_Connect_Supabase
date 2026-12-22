@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/conversation.dart';
 import '../viewmodels/chat_viewmodel.dart';
 
+enum ChatMode { scolaire, brochure }
+
 class ChatPage extends ConsumerStatefulWidget {
   final Conversation conversation;
 
@@ -15,6 +17,7 @@ class ChatPage extends ConsumerStatefulWidget {
 
 class _ChatPageState extends ConsumerState<ChatPage> {
   final _controller = TextEditingController();
+  ChatMode _mode = ChatMode.scolaire;
 
   @override
   void initState() {
@@ -41,14 +44,21 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final chat = ref.watch(provider);
     final colors = Theme.of(context).colorScheme;
     final busy = chat.isLoading || chat.isSending;
+    final brochureMode = _mode == ChatMode.brochure;
 
     void send() {
       final text = _controller.text.trim();
 
       if (text.isEmpty || busy || chat.error != null) return;
 
+      final alreadyPrefixed =
+          text.toLowerCase() == '@emsi' ||
+          text.toLowerCase().startsWith('@emsi ');
+
+      final message = brochureMode && !alreadyPrefixed ? '@emsi $text' : text;
+
       _controller.clear();
-      ref.read(provider.notifier).sendMessage(text);
+      ref.read(provider.notifier).sendMessage(message);
     }
 
     return Scaffold(
@@ -56,10 +66,61 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       body: SafeArea(
         child: Column(
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+              child: DropdownButtonFormField<ChatMode>(
+                initialValue: _mode,
+                decoration: const InputDecoration(
+                  labelText: 'Mode de discussion',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.tune),
+                ),
+                items: const [
+                  DropdownMenuItem(
+                    value: ChatMode.scolaire,
+                    child: Text('Assistant scolaire'),
+                  ),
+                  DropdownMenuItem(
+                    value: ChatMode.brochure,
+                    child: Text('Brochure EMSI'),
+                  ),
+                ],
+                onChanged: busy
+                    ? null
+                    : (value) {
+                        if (value == null) return;
+                        setState(() => _mode = value);
+                      },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  brochureMode
+                      ? 'Réponses basées sur la brochure EMSI, '
+                            'avec les pages consultées.'
+                      : 'Questions sur vos cours, exercices et révisions.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            ),
             if (chat.isLoading) const LinearProgressIndicator(),
             Expanded(
               child: chat.messages.isEmpty
-                  ? const Center(child: Text('Posez votre première question'))
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          brochureMode
+                              ? 'Posez une question sur l’EMSI '
+                                    'ou ses formations.'
+                              : 'Posez votre première question scolaire.',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    )
                   : ListView.builder(
                       padding: const EdgeInsets.all(12),
                       itemCount: chat.messages.length,
@@ -71,7 +132,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                               ? Alignment.centerRight
                               : Alignment.centerLeft,
                           child: Container(
-                            constraints: const BoxConstraints(maxWidth: 320),
+                            constraints: const BoxConstraints(maxWidth: 480),
                             margin: const EdgeInsets.only(bottom: 10),
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
@@ -115,13 +176,15 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                   Expanded(
                     child: TextField(
                       controller: _controller,
-                      enabled: !busy,
+                      enabled: !busy && chat.error == null,
                       maxLength: 2000,
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => send(),
-                      decoration: const InputDecoration(
-                        hintText: 'Votre question...',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        hintText: brochureMode
+                            ? 'Votre question sur l’EMSI...'
+                            : 'Votre question scolaire...',
+                        border: const OutlineInputBorder(),
                         counterText: '',
                       ),
                     ),
